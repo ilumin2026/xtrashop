@@ -12,15 +12,17 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
+    "xtrashop.store",
+    "www.xtrashop.store",
+    "xtrashop.onrender.com",
     "localhost",
     "127.0.0.1",
-    "xtrashop.onrender.com",
-    ".onrender.com",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
+    "https://xtrashop.store",
+    "https://www.xtrashop.store",
     "https://xtrashop.onrender.com",
-    "https://*.onrender.com",
 ]
 
 INSTALLED_APPS = [
