@@ -1,244 +1,152 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xtrashop — Kurasi Produk & Rekomendasi Pilihan Terbaik</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    </style>
-</head>
-<body class="bg-stone-50 text-stone-800 antialiased flex flex-col min-h-screen">
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-            <a href="{% url 'shop:home' %}" class="text-xl font-extrabold tracking-tight text-stone-900">
-                Xtra<span class="text-amber-500">shop</span>
-            </a>
+{% extends "shop/base.html" %}
 
-            <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-stone-600">
-                <a href="{% url 'shop:home' %}" class="text-amber-600 font-semibold">Beranda</a>
-                <a href="{% url 'shop:blog_list' %}" class="hover:text-stone-900 transition">Blog</a>
-                <a href="{% url 'shop:disclosure' %}" class="hover:text-stone-900 transition">Disclosure</a>
-            </nav>
+{% block title %}XtraShop — Katalog Produk & Rekomendasi{% endblock %}
 
-            <a href="{% url 'shop:blog_list' %}"
-               class="inline-flex items-center px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">
-                Lihat Blog
-            </a>
-        </div>
-    </header>
-
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
-        <section class="mb-8">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-                Rekomendasi Produk Pilihan
+{% block content %}
+    <!-- Hero / Intro -->
+    <section class="mb-8 rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+            <span class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-50 text-orange-600">
+                Kurasi Produk Harian
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                Temukan Produk Pilihan &amp; Rekomendasi Terbaik di XtraShop
             </h1>
-            <p class="text-sm text-stone-500 mt-1">
-                Klik gambar atau judul untuk melihat detail lengkap, atau langsung cek penawaran di toko.
+            <p class="text-sm sm:text-base text-slate-600">
+                Lihat katalog produk pilihan atau ikuti update konten promo terbaru kami di Instagram
+                <a href="https://www.instagram.com/xtra_shop_store/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="font-semibold text-pink-600 hover:underline">@xtra_shop_store</a>.
             </p>
-        </section>
+        </div>
+        <a href="https://www.instagram.com/xtra_shop_store/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+            <span>Kunjungi IG @xtra_shop_store</span>
+            <span aria-hidden="true">&rarr;</span>
+        </a>
+    </section>
+
+    <!-- Sponsor Banner -->
+    {% if sponsor_banner %}
+    <section class="mb-8">
+        {% if sponsor_banner.link_url %}
+        <a href="{{ sponsor_banner.link_url }}" target="_blank" rel="noopener noreferrer" class="block rounded-2xl overflow-hidden border border-slate-200 bg-white hover:shadow-md transition">
+        {% else %}
+        <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white">
+        {% endif %}
+            {% if sponsor_banner.image_url %}
+            <img src="{{ sponsor_banner.image_url }}" alt="{{ sponsor_banner.title|default:'Sponsor Banner' }}" class="w-full h-36 sm:h-48 object-cover">
+            {% endif %}
+            {% if sponsor_banner.title %}
+            <div class="px-4 py-3 text-sm font-medium text-slate-700 flex items-center justify-between">
+                <span>{{ sponsor_banner.title }}</span>
+                <span class="text-xs text-slate-400">Sponsor</span>
+            </div>
+            {% endif %}
+        {% if sponsor_banner.link_url %}
+        </a>
+        {% else %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- Product Grid -->
+    <section>
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Daftar Produk</h2>
+            <span class="text-xs sm:text-sm text-slate-500">{{ products|length }} produk</span>
+        </div>
 
         {% if products %}
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for product in products %}
-            <article class="group bg-white rounded-2xl border border-stone-200/90 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-200 overflow-hidden flex flex-col">
-                <a href="{% url 'shop:product_detail' product.pk %}"
-                   class="block aspect-[4/3] bg-stone-100 overflow-hidden relative">
-                    {% if product.image_url %}
-                    <img src="{{ product.image_url }}"
-                         alt="{{ product.name|default:'Produk Pilihan' }}"
-                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                         class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
-                    {% endif %}
-                    <div class="{% if product.image_url %}hidden{% endif %} w-full h-full flex items-center justify-center text-xs text-stone-400 p-4 text-center">
-                        Tidak ada gambar
-                    </div>
-                </a>
-
-                <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div>
-                        <a href="{% url 'shop:product_detail' product.pk %}"
-                           class="block text-base sm:text-lg font-bold text-stone-900 group-hover:text-amber-600 transition line-clamp-2">
-                            {{ product.name|default:"Produk Pilihan" }}
+            <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                <div>
+                    <a href="{% url 'shop:product_detail' product.pk %}" class="block aspect-square bg-slate-100 overflow-hidden">
+                        {% if product.image_url %}
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">
+                            Tidak ada gambar
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="p-4">
+                        <a href="{% url 'shop:product_detail' product.pk %}">
+                            <h3 class="font-semibold text-slate-900 line-clamp-2 hover:text-blue-700 transition">
+                                {{ product.name }}
+                            </h3>
                         </a>
-                        <p class="text-sm text-stone-500 mt-1.5 line-clamp-2 leading-relaxed">
-                            {{ product.description }}
+                        {% if product.price %}
+                        <p class="mt-2 font-bold text-orange-600">
+                            Rp {{ product.price }}
                         </p>
+                        {% endif %}
                     </div>
-
-                    <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-3">
-                        <span class="text-sm sm:text-base font-extrabold text-stone-900">
-                            {{ product.price }}
-                        </span>
-                        <a href="{{ product.affiliate_link }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="inline-flex items-center px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold transition shrink-0">
-                            Beli / Cek Produk &rarr;
-                        </a>
-                    </div>
+                </div>
+                <div class="px-4 pb-4 pt-2 flex items-center gap-2">
+                    <a href="{% url 'shop:product_detail' product.pk %}"
+                       class="flex-1 text-center py-2 px-3 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+                        Detail
+                    </a>
+                    {% if product.affiliate_link %}
+                    <a href="{{ product.affiliate_link }}"
+                       target="_blank"
+                       rel="noopener noreferrer nofollow sponsored"
+                       class="flex-1 text-center py-2 px-3 rounded-xl bg-orange-500 text-white text-sm font-medium hover:bg-orange-600 transition">
+                        Cek Produk
+                    </a>
+                    {% endif %}
                 </div>
             </article>
             {% endfor %}
-        </section>
+        </div>
         {% else %}
-        <div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-stone-500">
-            Belum ada produk yang ditampilkan.
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
+            Belum ada produk yang ditambahkan.
         </div>
         {% endif %}
-    </main>
+    </section>
 
-    <footer class="bg-white border-t border-stone-200 mt-14">
-        <div class="max-w-5xl mx-auto px-4 py-8 text-center space-y-2.5 text-xs text-stone-500">
-            <p class="font-semibold text-stone-700 text-sm">
-                Xtrashop — Platform Kurasi Produk &amp; Rekomendasi Afiliasi
-            </p>
-            <p class="max-w-2xl mx-auto leading-relaxed">
-                Disclosure: Xtrashop berpartisipasi dalam program afiliasi e-commerce. Kami mungkin mendapatkan komisi dari tautan pembelian yang memenuhi syarat tanpa tambahan biaya bagi Anda.
-            </p>
-            <p class="pt-1 text-stone-400">
-                &copy; 2026 Xtrashop. Hak Cipta Dilindungi.
-            </p>
-        </div>
-    </footer>
-
+    <!-- Floating Featured Card -->
     {% if featured_product %}
-    <div id="scrollRecommendationCard"
-         class="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-sm z-40 translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
-        <div class="bg-white border border-amber-200 shadow-xl rounded-2xl p-3.5 flex items-center gap-3">
-            {% if featured_product.image_url %}
-            <a href="{% url 'shop:product_detail' featured_product.pk %}" id="popupImgLink" class="shrink-0">
-                <img src="{{ featured_product.image_url }}"
-                     alt="{{ featured_product.name|default:'Rekomendasi Produk' }}"
-                     onerror="document.getElementById('popupImgLink').style.display='none';"
-                     class="w-14 h-14 rounded-xl object-cover bg-stone-100">
-            </a>
-            {% endif %}
-
-            <div class="min-w-0 flex-1">
-                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
-                    Rekomendasi
-                </span>
-                <a href="{% url 'shop:product_detail' featured_product.pk %}"
-                   class="block text-sm font-bold text-stone-900 hover:text-amber-600 truncate mt-1">
-                    {{ featured_product.name|default:"Produk Rekomendasi" }}
-                </a>
-                <div class="mt-1.5 flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-stone-700 truncate">
-                        {{ featured_product.price }}
-                    </span>
-                    <a href="{{ featured_product.affiliate_link }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="inline-flex items-center text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-lg transition shrink-0">
-                        Beli &rarr;
-                    </a>
-                </div>
-            </div>
-
+    <div id="featured-floating-card"
+         class="fixed bottom-4 right-4 z-50 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-3.5 transition">
+        <div class="flex items-start justify-between gap-2 mb-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                Pilihan Unggulan
+            </span>
             <button type="button"
-                    id="closeRecommendationCard"
-                    aria-label="Tutup rekomendasi"
-                    class="self-start text-stone-400 hover:text-stone-700 text-lg leading-none px-1">
+                    onclick="document.getElementById('featured-floating-card').style.display='none'"
+                    aria-label="Tutup kartu unggulan"
+                    class="text-slate-400 hover:text-slate-600 text-sm leading-none px-1">
                 &times;
             </button>
         </div>
-    </div>
-
-    <script>
-        (function () {
-            const card = document.getElementById("scrollRecommendationCard");
-            const closeBtn = document.getElementById("closeRecommendationCard");
-            if (!card || !closeBtn) return;
-
-            let closedByUser = false;
-
-            closeBtn.addEventListener("click", function () {
-                closedByUser = true;
-                card.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
-            });
-
-            window.addEventListener("scroll", function () {
-                if (closedByUser) return;
-                const scrollTop = window.scrollY || document.documentElement.scrollTop;
-                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-                const progress = docHeight > 0 ? scrollTop / docHeight : 0;
-
-                if (progress >= 0.25) {
-                    card.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
-                } else {
-                    card.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
-                }
-            }, { passive: true });
-        })();
-    </script>
-    {% endif %}
-<!-- Banner Sponsor -->
-{% if sponsor_banner %}
-<section class="mb-8">
-    <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-        <div class="flex items-center gap-4 min-w-0 w-full sm:w-auto">
-            {% if sponsor_banner.image_url %}
-            <img src="{{ sponsor_banner.image_url }}"
-                 alt="{{ sponsor_banner.title }}"
-                 onerror="this.style.display='none';"
-                 class="w-16 h-16 rounded-xl object-cover bg-white border border-amber-100 shrink-0">
+        <div class="flex items-center gap-3">
+            {% if featured_product.image_url %}
+            <img src="{{ featured_product.image_url }}"
+                 alt="{{ featured_product.name }}"
+                 class="w-16 h-16 rounded-xl object-cover bg-slate-100 shrink-0">
             {% endif %}
-            <div class="min-w-0">
-                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-full">
-                    Sponsor
-                </span>
-                <h2 class="text-base sm:text-lg font-bold text-stone-900 mt-1 truncate">
-                    {{ sponsor_banner.title }}
-                </h2>
-                {% if sponsor_banner.subtitle %}
-                <p class="text-xs sm:text-sm text-stone-600 line-clamp-2 mt-0.5">
-                    {{ sponsor_banner.subtitle }}
-                </p>
+            <div class="min-w-0 flex-1">
+                <a href="{% url 'shop:product_detail' featured_product.pk %}"
+                   class="block text-sm font-semibold text-slate-900 truncate hover:text-blue-700">
+                    {{ featured_product.name }}
+                </a>
+                {% if featured_product.price %}
+                <p class="text-xs font-bold text-orange-600 mt-0.5">Rp {{ featured_product.price }}</p>
                 {% endif %}
+                <a href="{% url 'shop:product_detail' featured_product.pk %}"
+                   class="inline-block mt-1.5 text-xs font-medium text-blue-700 hover:underline">
+                    Lihat produk &rarr;
+                </a>
             </div>
         </div>
-
-        <a href="{{ sponsor_banner.target_url }}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition shrink-0">
-            {{ sponsor_banner.button_text|default:"Kunjungi Sponsor" }} &rarr;
-        </a>
     </div>
-</section>
-{% endif %}
-<section class="mb-8">
-    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-4 min-w-0">
-            <img src="URL_GAMBAR_SPONSOR_ANDA"
-                 alt="Banner Sponsor"
-                 onerror="this.style.display='none';"
-                 class="w-16 h-16 rounded-xl object-cover bg-white border border-amber-100 shrink-0">
-            <div class="min-w-0">
-                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
-                    Sponsor
-                </span>
-                <h2 class="text-base sm:text-lg font-bold text-stone-900 mt-1 truncate">
-                    Judul Promo / Nama Sponsor Anda
-                </h2>
-                <p class="text-xs sm:text-sm text-stone-600 line-clamp-2">
-                    Deskripsi singkat penawaran sponsor yang relevan untuk pengunjung Xtrashop.
-                </p>
-            </div>
-        </div>
-
-        <a href="LINK_TUJUAN_SPONSOR_ANDA"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition shrink-0">
-            Kunjungi Sponsor &rarr;
-        </a>
-    </div>
-</section>
-</body>
-</html>
+    {% endif %}
+{% endblock %}
